@@ -19,3 +19,15 @@ venv/
 .claude/
 output/
 *.db
+
+.venv/
+.agents/
+.claude/
+output/
+*.db
+
+.venv/
+.agents/
+.claude/
+output/
+*.db

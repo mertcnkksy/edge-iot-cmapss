@@ -1,6 +1,6 @@
 # End-to-End Edge-IoT Predictive Maintenance Pipeline (NASA C-MAPSS)
 
-Real-time turbofan engine telemetry ingestion, stream processing, and Remaining Useful Life (RUL) prediction pipeline built with **Raspberry Pi 5**, **MQTT**, **Apache Spark Structured Streaming**, and **Spark MLlib**.
+Real-time turbofan engine telemetry ingestion, stream processing, Remaining Useful Life (RUL) prediction, and interactive cockpit visualization pipeline built with **Raspberry Pi 5**, **MQTT**, **Apache Spark Structured Streaming**, **Spark MLlib**, and **Streamlit**.
 
 ## Architecture
 
@@ -11,12 +11,11 @@ Real-time turbofan engine telemetry ingestion, stream processing, and Remaining 
 +-------------------+                         +--------------------+                    | - GBTRegressor RUL Scoring  |
                                                                                         +--------------+--------------+
                                                                                                        |
-                                                                                        +--------------v--------------+
-                                                                                        | Dual-Sink Persistence       |
-                                                                                        | - Apache Parquet (Archive)  |
-                                                                                        | - SQLite (Live Predictions  |
-                                                                                        |   & RUL < 30 Alerts)        |
-                                                                                        +-----------------------------+
++-----------------------------------+        SQLite Query        +-------------------------------------v--------------+
+| Interactive Telemetry Cockpit     | <------------------------- | Dual-Sink Persistence                              |
+| (dashboard.py - Streamlit/Plotly) |                            | - Apache Parquet (Historical Archive)              |
+| - Live RUL Gauge & XAI Insights   |                            | - SQLite (Live Predictions & RUL < 30 Alerts)      |
++-----------------------------------+                            +----------------------------------------------------+
 ```
 
 ## Key Technical Highlights
@@ -27,10 +26,19 @@ Real-time turbofan engine telemetry ingestion, stream processing, and Remaining 
   * **Test RMSE:** `19.62 cycles`
   * **Test R2:** `0.7742`
 * **Automated Maintenance Alerting:** Scores incoming micro-batches in real time, persists window aggregations to **Parquet** and **SQLite**, and triggers critical maintenance alerts in `engine_rul_alerts` whenever `min_predicted_rul < 30.0`.
+* **Interactive Telemetry & RUL Cockpit (`dashboard.py`):** Real-time **Streamlit & Plotly** control center featuring single-engine RUL gauge diagnostics, multi-unit degradation curves, Explainable AI (XAI) feature importance analysis, fleet health distribution, and a standalone simulation player.
 
-## Live Output Sample
+## Telemetry & Predictive Maintenance Cockpit
 
-![Live RUL Predictions and Critical Alerts](assets/live_rul_alerts.png)
+![Cockpit Overview](assets/cockpit-hero.png)
+
+| Multi-Engine RUL & Sensor Curves | Explainable AI (XAI) Feature Importance |
+| :---: | :---: |
+| ![RUL and Temperature Curves](assets/cockpit-curves.png) | ![GBTRegressor Feature Importance](assets/xai-importance.png) |
+
+| Fleet Health & Critical Alerts | Live Spark Micro-Batch Stream |
+| :---: | :---: |
+| ![Fleet Health and Alerts](assets/fleet-alerts.png) | ![Live Micro-Batch Stream](assets/stream-batches.png) |
 
 ## Quick Start
 
@@ -46,7 +54,11 @@ Real-time turbofan engine telemetry ingestion, stream processing, and Remaining 
    ```bash
    python3 edge/edge_mqtt_publisher.py
    ```
-
+5. **Launch the Interactive Telemetry Dashboard:**
+   ```bash
+   pip install -r requirements.txt
+   streamlit run dashboard.py
+   ```
 
 ---
 
@@ -55,7 +67,7 @@ Real-time turbofan engine telemetry ingestion, stream processing, and Remaining 
 ### Projenin Amacı ve Endüstriyel Karşılığı
 Endüstriyel tesislerde ve havacılık sistemlerinde kritik ekipmanların bakımında iki temel sorun bulunur: arıza gerçekleşene kadar beklemek (yüksek duruş maliyeti) veya parça henüz sağlamken sabit takvime göre değişim yapmak (yedek parça israfı). 
 
-Bu proje, **Kestirimci Bakım (Predictive Maintenance)** yaklaşımıyla turbofan jet motorlarından gelen çok kanallı sensör verilerini uç cihazdan (Edge) başlayarak gerçek zamanlı işler; motorun arızalanmasına kaç çalışma döngüsü kaldığını (**RUL — Remaining Useful Life**) canlı olarak tahmin eder ve kritik eşik (`RUL < 30` döngü) aşıldığında otomatik bakım alarmı üretir.
+Bu proje, **Kestirimci Bakım (Predictive Maintenance)** yaklaşımıyla turbofan jet motorlarından gelen çok kanallı sensör verilerini uç cihazdan (Edge) başlayarak gerçek zamanlı işler; motorun arızalanmasına kaç çalışma döngüsü kaldığını (**RUL — Remaining Useful Life**) canlı olarak tahmin eder, kritik eşik (`RUL < 30` döngü) aşıldığında otomatik bakım alarmı üretir ve tüm akışı etkileşimli bir kokpit arayüzünde görselleştirir.
 
 ### Kullanılan Eğitim Veri Seti (NASA C-MAPSS `FD001`)
 Model eğitimi ve canlı telemetri simülasyonu için NASA'nın ticari turbofan motor bozulma simülasyonundan elde edilen **C-MAPSS (Commercial Modular Aero-Propulsion System Simulation)** veri setinin `FD001` alt kümesi kullanılmıştır:
@@ -72,4 +84,4 @@ Model eğitimi ve canlı telemetri simülasyonu için NASA'nın ticari turbofan 
 | **Veri Köprüsü (Ingestion)** | Linux Sunucu / Konteyner Ortamı | Python `socket` & `paho-mqtt` (`cloud/mqtt_bridge.py`) | MQTT broker'ından (`broker.hivemq.com`) gelen telemetri akışını yerel TCP soketine (`127.0.0.1:9999`) aktarır. |
 | **İşleme ve ML Katmanı** | **JupyterLab & Apache Spark** (~30 GB RAM, OpenJDK, Python 3) | PySpark Structured Streaming, Spark MLlib (`GBTRegressor`), Pandas, PyArrow | **10 sn Watermark** ve **10 sn kayan pencereler (5 sn adım)** ile geç gelen paketleri yönetir, canlı RUL tahmini üretir. |
 | **Depolama ve Alarm** | Çift Hedefli Kalıcılık (Dual-Sink) | **Apache Parquet** & **SQLite** (`telemetry.db`) | Ham pencere özetlerini Parquet olarak arşivler; anlık RUL tahminlerini ve `RUL < 30` kritik alarmlarını SQLite tablolarına yazar. |
-
+| **Görselleştirme ve Kokpit** | Yerel Web Arayüzü (`dashboard.py`) | **Streamlit**, **Plotly**, Pandas, NumPy | Tek motor RUL kadranı, çoklu motor bozulma eğrileri, XAI özellik önem analizi, filo sağlık dağılımı ve canlı simülasyon oynatıcısı sunar. |
