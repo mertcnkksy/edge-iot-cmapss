@@ -1,0 +1,15 @@
+# Veri setleri, veritabani ve uretilen ciktilar
+data/
+output/
+models/
+*.db
+*.parquet
+*.log
+*.zip
+
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
