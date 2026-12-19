@@ -46,3 +46,30 @@ Real-time turbofan engine telemetry ingestion, stream processing, and Remaining 
    ```bash
    python3 edge/edge_mqtt_publisher.py
    ```
+
+
+---
+
+## Proje Özeti ve Teknik Mimari (Türkçe)
+
+### Projenin Amacı ve Endüstriyel Karşılığı
+Endüstriyel tesislerde ve havacılık sistemlerinde kritik ekipmanların bakımında iki temel sorun bulunur: arıza gerçekleşene kadar beklemek (yüksek duruş maliyeti) veya parça henüz sağlamken sabit takvime göre değişim yapmak (yedek parça israfı). 
+
+Bu proje, **Kestirimci Bakım (Predictive Maintenance)** yaklaşımıyla turbofan jet motorlarından gelen çok kanallı sensör verilerini uç cihazdan (Edge) başlayarak gerçek zamanlı işler; motorun arızalanmasına kaç çalışma döngüsü kaldığını (**RUL — Remaining Useful Life**) canlı olarak tahmin eder ve kritik eşik (`RUL < 30` döngü) aşıldığında otomatik bakım alarmı üretir.
+
+### Kullanılan Eğitim Veri Seti (NASA C-MAPSS `FD001`)
+Model eğitimi ve canlı telemetri simülasyonu için NASA'nın ticari turbofan motor bozulma simülasyonundan elde edilen **C-MAPSS (Commercial Modular Aero-Propulsion System Simulation)** veri setinin `FD001` alt kümesi kullanılmıştır:
+
+* **Veri Hacmi:** 100 farklı turbofan motoruna ait arızaya kadar geçen toplam **20.631** çalışma döngüsü (*run-to-failure*) kaydı.
+* **Özellik Seti:** Motor kimliği (`unit_id`), döngü sayacı (`cycle`), 3 operasyonel uçuş ayarı (`setting_1`–`setting_3`) ve türbin çıkış sıcaklıkları, kompresör basınçları ile fan/çekirdek devir hızlarını kapsayan **21 fiziksel sensör** (`s1`–`s21`) ölçümü.
+* **Hedef Değişken Mühendisliği:** Motorların ilk çalışma evrelerinde fiziksel aşınma henüz başlamadığı için RUL hedef değeri **125 döngü** ile sınırlandırılmıştır (*piecewise linear RUL capping*). Veri seti motor bazında %80 eğitim (80 motor) ve %20 test (20 motor) olarak bölünmüş; Spark MLlib `GBTRegressor` modeliyle hiç görülmemiş test motorlarında **19.62 döngü RMSE** ve **0.7742 $R^2$** başarımı elde edilmiştir.
+
+### Donanım ve Sistem Altyapısı
+
+| Katman | Donanım / Platform | Yazılım Yığını ve Teknik Özellikler | Sistemdeki Rolü |
+| :--- | :--- | :--- | :--- |
+| **Uç Katman (Edge Node)** | **Raspberry Pi 5** (ARM64, Ubuntu Linux) | Python 3, `paho-mqtt`, JSON serileştirme, ISO-8601 zaman damgaları | Sensör verilerini sahadan okuyup düşük bant genişliği tüketen **MQTT** protokolü üzerinden yayınlar. |
+| **Veri Köprüsü (Ingestion)** | Linux Sunucu / Konteyner Ortamı | Python `socket` & `paho-mqtt` (`cloud/mqtt_bridge.py`) | MQTT broker'ından (`broker.hivemq.com`) gelen telemetri akışını yerel TCP soketine (`127.0.0.1:9999`) aktarır. |
+| **İşleme ve ML Katmanı** | **JupyterLab & Apache Spark** (~30 GB RAM, OpenJDK, Python 3) | PySpark Structured Streaming, Spark MLlib (`GBTRegressor`), Pandas, PyArrow | **10 sn Watermark** ve **10 sn kayan pencereler (5 sn adım)** ile geç gelen paketleri yönetir, canlı RUL tahmini üretir. |
+| **Depolama ve Alarm** | Çift Hedefli Kalıcılık (Dual-Sink) | **Apache Parquet** & **SQLite** (`telemetry.db`) | Ham pencere özetlerini Parquet olarak arşivler; anlık RUL tahminlerini ve `RUL < 30` kritik alarmlarını SQLite tablolarına yazar. |
+
