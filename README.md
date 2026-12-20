@@ -42,23 +42,36 @@ Real-time turbofan engine telemetry ingestion, stream processing, Remaining Usef
 
 ## Quick Start
 
-1. **Train & Save the RUL Model:**
-   Run `notebooks/02_rul_model_training.ipynb` on the NASA C-MAPSS `FD001` dataset to export the `PipelineModel` artifact.
-2. **Start the Ingestion Bridge:**
+## Quick Start
+
+### Option A: Standalone Dashboard Demo (No Hardware Required)
+`dashboard.py` automatically falls back to an embedded NASA C-MAPSS `FD001` degradation dataset when `output/telemetry.db` is not present. Anyone cloning this repository can launch the cockpit locally in under a minute:
+
+1. **Clone the repository and create a virtual environment:**
    ```bash
-   python3 cloud/mqtt_bridge.py
+   git clone [https://github.com/mertcnkksy/edge-iot-cmapss.git](https://github.com/mertcnkksy/edge-iot-cmapss.git)
+   cd edge-iot-cmapss
+   python3 -m venv .venv
+   source .venv/bin/activate   # Windows: .venv\Scripts\activate
    ```
-3. **Start Live Streaming Inference:**
-   Execute `notebooks/01_streaming_etl.ipynb` to open the TCP socket stream and begin scoring micro-batches.
-4. **Launch the Edge Publisher (Raspberry Pi 5):**
-   ```bash
-   python3 edge/edge_mqtt_publisher.py
-   ```
-5. **Launch the Interactive Telemetry Dashboard:**
+2. **Install dashboard dependencies:**
    ```bash
    pip install -r requirements.txt
+   ```
+3. **Launch the Streamlit cockpit:**
+   ```bash
    streamlit run dashboard.py
    ```
+4. **Explore in your browser:**
+   Open `http://localhost:8501` (opens automatically) and toggle **Canlı Simülasyon Oynatıcı** in the left sidebar to watch live engine cycles and RUL alerts stream in real time.
+
+### Option B: Full End-to-End Edge-IoT Pipeline
+1. **Train & Save the RUL Model:** Run `notebooks/02_rul_model_training.ipynb` on the NASA C-MAPSS `FD001` dataset to export the `PipelineModel` artifact.
+2. **Start the Ingestion Bridge:** `python3 cloud/mqtt_bridge.py`
+3. **Start Live Streaming Inference:** Execute `notebooks/01_streaming_etl.ipynb` to open the TCP socket stream and persist predictions to `output/telemetry.db`.
+4. **Launch the Edge Publisher (Raspberry Pi 5):** `python3 edge/edge_mqtt_publisher.py`
+5. **Open Live Telemetry Cockpit:** Run `streamlit run dashboard.py` to monitor real-time SQLite micro-batches.
+
 
 ---
 
@@ -85,3 +98,19 @@ Model eğitimi ve canlı telemetri simülasyonu için NASA'nın ticari turbofan 
 | **İşleme ve ML Katmanı** | **JupyterLab & Apache Spark** (~30 GB RAM, OpenJDK, Python 3) | PySpark Structured Streaming, Spark MLlib (`GBTRegressor`), Pandas, PyArrow | **10 sn Watermark** ve **10 sn kayan pencereler (5 sn adım)** ile geç gelen paketleri yönetir, canlı RUL tahmini üretir. |
 | **Depolama ve Alarm** | Çift Hedefli Kalıcılık (Dual-Sink) | **Apache Parquet** & **SQLite** (`telemetry.db`) | Ham pencere özetlerini Parquet olarak arşivler; anlık RUL tahminlerini ve `RUL < 30` kritik alarmlarını SQLite tablolarına yazar. |
 | **Görselleştirme ve Kokpit** | Yerel Web Arayüzü (`dashboard.py`) | **Streamlit**, **Plotly**, Pandas, NumPy | Tek motor RUL kadranı, çoklu motor bozulma eğrileri, XAI özellik önem analizi, filo sağlık dağılımı ve canlı simülasyon oynatıcısı sunar. |
+
+### Kurulum ve Streamlit Arayüzünü Çalıştırma
+
+Projeyi bilgisayarınıza indirdikten sonra Raspberry Pi veya Spark kümesi kurulu olmasa dahi yerleşik simülasyon veri setiyle arayüzü doğrudan başlatabilirsiniz:
+
+```bash
+git clone [https://github.com/mertcnkksy/edge-iot-cmapss.git](https://github.com/mertcnkksy/edge-iot-cmapss.git)
+cd edge-iot-cmapss
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run dashboard.py
+```
+
+Komut çalıştırıldığında tarayıcınızda **`http://localhost:8501`** adresi otomatik olarak açılır. Sol menüdeki **Canlı Simülasyon Oynatıcı** anahtarını aktif hale getirerek motor döngülerinin ve kritik RUL alarmlarının canlı akışını test edebilirsiniz.
+
