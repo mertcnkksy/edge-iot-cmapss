@@ -42,8 +42,6 @@ Real-time turbofan engine telemetry ingestion, stream processing, Remaining Usef
 
 ## Quick Start
 
-## Quick Start
-
 ### Option A: Standalone Dashboard Demo (No Hardware Required)
 `dashboard.py` automatically falls back to an embedded NASA C-MAPSS `FD001` degradation dataset when `output/telemetry.db` is not present. Anyone cloning this repository can launch the cockpit locally in under a minute:
 
@@ -71,7 +69,6 @@ Real-time turbofan engine telemetry ingestion, stream processing, Remaining Usef
 3. **Start Live Streaming Inference:** Execute `notebooks/01_streaming_etl.ipynb` to open the TCP socket stream and persist predictions to `output/telemetry.db`.
 4. **Launch the Edge Publisher (Raspberry Pi 5):** `python3 edge/edge_mqtt_publisher.py`
 5. **Open Live Telemetry Cockpit:** Run `streamlit run dashboard.py` to monitor real-time SQLite micro-batches.
-
 
 ---
 
