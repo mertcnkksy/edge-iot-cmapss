@@ -1,0 +1,20 @@
+{
+  "cpu_cores": 4,
+  "iterations": 100000,
+  "warmup": 2000,
+  "model_load_ms": 6.283689,
+  "total_seconds": 6.627344928999946,
+  "average_ms": 0.06577648411,
+  "min_ms": 0.063722,
+  "p50_ms": 0.065685,
+  "p95_ms": 0.067203,
+  "p99_ms": 0.068445,
+  "max_ms": 0.093018,
+  "predictions_per_second": 15088.998848154084,
+  "process_cpu_percent": 99.99486314649995,
+  "temperature_start_c": 47.4,
+  "temperature_end_c": 52.9,
+  "architecture": "aarch64",
+  "python_version": "3.13.5",
+  "memory_metrics_included": false
+}

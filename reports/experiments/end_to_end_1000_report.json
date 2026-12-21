@@ -1,0 +1,58 @@
+{
+  "expected_packets": 1000,
+  "expected_window_samples": 2000,
+  "summary": {
+    "motor_sayisi": 5,
+    "pencere_sayisi": 52,
+    "pencere_ornekleri": 2000,
+    "kritik_pencere": 16,
+    "minimum_rul": 1.2519,
+    "maksimum_rul": 127.5274,
+    "ortalama_ai_ms": 0.126265,
+    "maksimum_ai_ms": 0.212739,
+    "ortalama_mqtt_ms": 36.122,
+    "maksimum_mqtt_ms": 165.854
+  },
+  "motors": [
+    {
+      "unit_id": 1,
+      "son_dongu": 192,
+      "pencere": 11,
+      "ornek": 384,
+      "alarm": 5,
+      "min_rul": 4.297
+    },
+    {
+      "unit_id": 2,
+      "son_dongu": 287,
+      "pencere": 14,
+      "ornek": 574,
+      "alarm": 4,
+      "min_rul": 1.252
+    },
+    {
+      "unit_id": 3,
+      "son_dongu": 179,
+      "pencere": 9,
+      "ornek": 358,
+      "alarm": 3,
+      "min_rul": 1.689
+    },
+    {
+      "unit_id": 4,
+      "son_dongu": 189,
+      "pencere": 10,
+      "ornek": 378,
+      "alarm": 4,
+      "min_rul": 1.325
+    },
+    {
+      "unit_id": 5,
+      "son_dongu": 153,
+      "pencere": 8,
+      "ornek": 306,
+      "alarm": 0,
+      "min_rul": 64.837
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "exit_code": 0,
+  "requested": 3000,
+  "broker_acks": 3000,
+  "publisher_duration_s": 600.689,
+  "packets_per_s": 4.994,
+  "average_inference_ms": 0.143728,
+  "wall_s": 601.08,
+  "active_samples": 600,
+  "missing_rss": 0,
+  "missing_temp": 0,
+  "missing_flags": 0,
+  "peak_sampled_rss_mib": 24.828125,
+  "max_temp_c": 50.15,
+  "nonzero_flag_samples": 0,
+  "publication": "PASS",
+  "comparison": {
+    "rss_mib": {
+      "early_median": 24.828,
+      "late_median": 24.828,
+      "delta": 0.0
+    },
+    "temp_c": {
+      "early_median": 47.95,
+      "late_median": 48.5,
+      "delta": 0.55
+    }
+  },
+  "progress_blocks": [
+    {
+      "first": 1,
+      "last": 290,
+      "approx_hz": 4.958
+    },
+    {
+      "first": 300,
+      "last": 590,
+      "approx_hz": 4.994
+    },
+    {
+      "first": 600,
+      "last": 890,
+      "approx_hz": 5.002
+    },
+    {
+      "first": 900,
+      "last": 1190,
+      "approx_hz": 5.001
+    },
+    {
+      "first": 1200,
+      "last": 1490,
+      "approx_hz": 4.993
+    },
+    {
+      "first": 1500,
+      "last": 1790,
+      "approx_hz": 5.002
+    },
+    {
+      "first": 1800,
+      "last": 2090,
+      "approx_hz": 5.001
+    },
+    {
+      "first": 2100,
+      "last": 2390,
+      "approx_hz": 4.993
+    },
+    {
+      "first": 2400,
+      "last": 2690,
+      "approx_hz": 5.001
+    },
+    {
+      "first": 2700,
+      "last": 2990,
+      "approx_hz": 5.002
+    }
+  ]
+}
