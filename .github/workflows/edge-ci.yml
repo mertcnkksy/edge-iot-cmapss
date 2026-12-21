@@ -1,0 +1,81 @@
+name: Edge IoT CI
+
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edge-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  offline:
+    name: Offline tests and GBT verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check project files and syntax
+        run: |
+          python3 --version
+          test -f tests/test_edge_offline.py
+          test -f dashboard_edge_v3.py
+          test -f .env.example
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "::error::Local .env must not be tracked"
+            exit 1
+          fi
+          for script in demo.sh start.sh status.sh stop.sh; do
+            test -x "$script"
+            bash -n "$script"
+          done
+          python3 -I -m compileall -q ./*.py cloud producer edge edge_gbt_v1 tests
+      - name: Run offline tests without MQTT or Raspberry Pi
+        run: |
+          python3 -I -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tee "$RUNNER_TEMP/unit.log"
+          grep -Eq '^Ran [1-9][0-9]* tests? in ' "$RUNNER_TEMP/unit.log"
+      - name: Verify model files and reference predictions
+        working-directory: edge_gbt_v1
+        run: |
+          sha256sum --strict -c SHA256SUMS
+          python3 -sE verify_model.py | tee "$RUNNER_TEMP/model.log"
+          grep -Fxq 'Passed: 100' "$RUNNER_TEMP/model.log"
+          grep -Fxq 'Failed: 0' "$RUNNER_TEMP/model.log"
+          grep -Fxq 'VERIFICATION PASSED' "$RUNNER_TEMP/model.log"
+
+  storage:
+    name: Spark, SQLite and Parquet
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    needs: offline
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build Spark and run storage integration tests
+        run: |
+          export HOST_UID="$(id -u)"
+          export HOST_GID="$(id -g)"
+          mkdir -p output
+          compose=(docker compose -f docker-compose.edge.yml)
+          "${compose[@]}" config --quiet
+          "${compose[@]}" build spark-streaming
+          "${compose[@]}" run --rm --no-deps -T spark-streaming \
+            --master 'local[2]' \
+            --driver-memory 2g \
+            --conf spark.ui.enabled=false \
+            --conf spark.sql.shuffle.partitions=4 \
+            /app/cloud/test_edge_storage.py 2>&1 | tee "$RUNNER_TEMP/storage.log"
+          grep -Fq '13/13 STORAGE INTEGRATION TESTS PASSED' "$RUNNER_TEMP/storage.log"
