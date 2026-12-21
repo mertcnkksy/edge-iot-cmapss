@@ -1,0 +1,56 @@
+services:
+  spark-streaming:
+
+    build:
+      context: ./docker/spark
+      dockerfile: Dockerfile
+      args:
+        HOST_UID: "${HOST_UID:-1000}"
+        HOST_GID: "${HOST_GID:-1000}"
+
+    image: edge-iot-spark:4.0.1
+    container_name: edge-iot-spark
+
+    network_mode: host
+
+    working_dir: /app
+
+    cpus: 2.0
+    mem_limit: 3g
+
+    environment:
+      SPARK_LOCAL_IP: "127.0.0.1"
+      SPARK_USER: "edgeiot"
+      HADOOP_USER_NAME: "edgeiot"
+      HOME: "/home/edgeiot"
+      JAVA_TOOL_OPTIONS: "-Duser.home=/home/edgeiot"
+      PYSPARK_PYTHON: "python3"
+      PYSPARK_DRIVER_PYTHON: "python3"
+      PYTHONDONTWRITEBYTECODE: "1"
+      TZ: "UTC"
+
+    volumes:
+      - ./cloud:/app/cloud:ro
+      - ./output:/app/output
+
+    entrypoint:
+      - /opt/spark/bin/spark-submit
+
+    command:
+      - --master
+      - local[2]
+      - --driver-memory
+      - 2g
+      - --conf
+      - spark.sql.shuffle.partitions=4
+      - --conf
+      - spark.ui.enabled=false
+      - --conf
+      - spark.sql.session.timeZone=UTC
+      - --conf
+      - spark.jars.ivy=/home/edgeiot/.ivy2
+      - /app/cloud/edge_streaming.py
+      - --live
+
+    restart: "no"
+    stop_grace_period: 30s
