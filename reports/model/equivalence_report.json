@@ -1,0 +1,17 @@
+{
+  "total_predictions": 100,
+  "passed": 100,
+  "failed": 0,
+  "tolerance": 1e-06,
+  "max_absolute_difference": 5.684341886080802e-14,
+  "mean_absolute_difference": 1.610267474916327e-14,
+  "equivalence_rate": 100.0,
+  "inference_time_ms": 5.287599982693791,
+  "average_inference_ms": 0.052875999826937914,
+  "environment": "JupyterHub",
+  "python_metrics": {
+    "rmse": 19.805773251696113,
+    "mae": 14.180876407174868,
+    "r2": 0.7728440791953247
+  }
+}

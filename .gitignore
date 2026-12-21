@@ -1,33 +1,62 @@
-# Veri setleri, veritabani ve uretilen ciktilar
-data/
-output/
-models/
-*.db
-*.parquet
-*.log
-*.zip
-
-# Python & Jupyter
+# Python
 __pycache__/
 *.py[cod]
-.ipynb_checkpoints/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
 .venv/
 venv/
+env/
 
-.venv/
+# Jupyter
+.ipynb_checkpoints/
+
+# Datasets and generated outputs
+/data/
+/output/
+/models/
+/logs/
+/checkpoints/
+
+# Databases and storage
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.parquet
+*.log
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Local configuration
+.env
+.env.*
+!.env.example
+*.local
+*.pid
+
+# Credentials
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Development tools
+.vscode/
+.idea/
 .agents/
 .claude/
-output/
-*.db
 
-.venv/
-.agents/
-.claude/
-output/
-*.db
-
-.venv/
-.agents/
-.claude/
-output/
-*.db
+# Operating system
+.DS_Store
+Thumbs.db

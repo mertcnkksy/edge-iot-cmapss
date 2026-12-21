@@ -2,9 +2,11 @@ import socket
 import threading
 import paho.mqtt.client as mqtt
 
-BROKER = "broker.hivemq.com"
-MQTT_PORT = 1883
-TOPIC = "mert/edge-iot/cmapss/telemetry"
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from mqtt_settings import BROKER, PORT as MQTT_PORT, LEGACY as TOPIC
+_sys.path.pop(0)
 TCP_HOST = "127.0.0.1"
 TCP_PORT = 9999
 
