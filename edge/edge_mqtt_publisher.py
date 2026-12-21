@@ -6,9 +6,11 @@ from pathlib import Path
 import paho.mqtt.client as mqtt
 
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "raw" / "train_FD001.txt"
-BROKER = "broker.hivemq.com"
-PORT = 1883
-TOPIC = "mert/edge-iot/cmapss/telemetry"
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from mqtt_settings import BROKER, PORT as PORT, LEGACY as TOPIC
+_sys.path.pop(0)
 EVENTS_PER_SEC = 5
 
 COLUMNS = [
